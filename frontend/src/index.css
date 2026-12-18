@@ -1,0 +1,218 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+	:root {
+		--color-bg: #ffffff;
+		--color-surface: #f7f8fa;
+		--color-border: #e5e7eb;
+		--color-charcoal: #0d1012;
+		--color-black: #000000;
+		--color-muted: #767a7f;
+		--color-blue: #007db5;
+		--color-red: #bf2e35;
+	}
+
+	html {
+		scroll-behavior: smooth;
+		font-family: "SN Skandia", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+		color: #0d1012;
+		background-color: #ffffff;
+		transition: background-color 180ms ease, color 180ms ease;
+	}
+
+	h1,
+	h2,
+	h3,
+	.font-display {
+		font-family: "Plaak", "Barlow Condensed", "Arial Narrow", sans-serif;
+		letter-spacing: -0.02em;
+	}
+
+	*:focus-visible {
+		outline: 2px solid #007db5;
+		outline-offset: 2px;
+	}
+}
+
+@layer utilities {
+	.scrollbar-hide::-webkit-scrollbar {
+		display: none;
+	}
+	.scrollbar-hide {
+		-ms-overflow-style: none;
+		scrollbar-width: none;
+	}
+}
+
+html:not(.dark) {
+	color-scheme: light;
+	background-color: #ffffff;
+	color: #0d1012;
+}
+
+html:not(.dark) body {
+	background-color: #ffffff;
+	color: #0d1012;
+}
+
+/* Dark Mode Palette & Global Surface / Contrast Adaptation */
+html.dark {
+	color-scheme: dark;
+	--color-bg: #0b1120;
+	--color-surface: #111827;
+	--color-elevated: #1f2937;
+	--color-border: #334155;
+	--color-charcoal: #f3f4f6;
+	--color-black: #ffffff;
+	--color-muted: #9ca3af;
+	background-color: #0b1120;
+	color: #f3f4f6;
+}
+
+html.dark body {
+	background-color: #0b1120;
+	color: #f3f4f6;
+}
+
+/* Default border color in dark mode with zero specificity so utility classes always win */
+:where(html.dark, html.dark *, html.dark ::before, html.dark ::after) {
+	border-color: #334155;
+}
+
+/* Neutral border utilities adapted for dark mode */
+html.dark .border-\[\#E5E7EB\],
+html.dark .border-\[\#E5E7EB\]\/70,
+html.dark .border-\[\#DDE1E5\],
+html.dark .border-\[\#D1D5DB\],
+html.dark .border-gray-200,
+html.dark .border-gray-300,
+html.dark .divide-\[\#E5E7EB\] > :not([hidden]) ~ :not([hidden]) {
+	border-color: #334155;
+}
+
+/* Surfaces */
+html.dark .bg-white:not(.btn-on-dark):not([class*="dark:bg-"]) {
+	background-color: #111827;
+}
+html.dark .bg-white\/95:not([class*="dark:bg-"]) {
+	background-color: rgba(17, 24, 39, 0.95);
+}
+html.dark .hover\:bg-white:not(.btn-on-dark):not([class*="dark:hover:bg-"]):hover {
+	background-color: #1f2937;
+}
+html.dark .focus\:bg-white:not([class*="dark:focus:bg-"]):focus {
+	background-color: #0f172a;
+}
+html.dark .odd\:bg-white:nth-child(odd) {
+	background-color: #111827;
+}
+html.dark .bg-\[\#F7F8FA\]:not([class*="dark:bg-"]),
+html.dark .bg-gray-100:not([class*="dark:bg-"]) {
+	background-color: #1f2937;
+}
+html.dark .bg-\[\#F7F8FA\]\/60:not([class*="dark:bg-"]) {
+	background-color: rgba(31, 41, 55, 0.7);
+}
+html.dark .even\:bg-\[\#F7F8FA\]:nth-child(even) {
+	background-color: #1f2937;
+}
+html.dark .hover\:bg-\[\#F7F8FA\]:not([class*="dark:hover:bg-"]):hover,
+html.dark .hover\:bg-gray-100:not([class*="dark:hover:bg-"]):hover {
+	background-color: #273449;
+}
+html.dark .bg-\[\#E5E7EB\]:not([class*="dark:bg-"]) {
+	background-color: #334155;
+}
+html.dark .hover\:bg-\[\#E5E7EB\]:not([class*="dark:hover:bg-"]):hover {
+	background-color: #475569;
+}
+
+/* Keep dark buttons clearly visible against dark surfaces without overriding explicit dark:bg-* */
+html.dark button.bg-\[\#0D1012\]:not([class*="dark:bg-"]),
+html.dark a.bg-\[\#0D1012\]:not([class*="dark:bg-"]) {
+	background-color: #1e293b;
+	border: 1px solid #475569;
+}
+html.dark button.bg-\[\#0D1012\]:not([class*="dark:bg-"]):hover,
+html.dark a.bg-\[\#0D1012\]:not([class*="dark:bg-"]):hover {
+	background-color: #007db5;
+	border-color: #007db5;
+}
+
+/* Explicitly light CTA buttons positioned over dark hero/footer sections */
+html.dark .btn-on-dark {
+	background-color: #f3f4f6;
+	color: #0d1012;
+}
+html.dark .btn-on-dark:hover {
+	background-color: #007db5;
+	color: #ffffff;
+}
+
+/* Text */
+html.dark .text-\[\#0D1012\]:not(.btn-on-dark):not([class*="dark:text-"]),
+html.dark .text-\[\#40464C\]:not([class*="dark:text-"]) {
+	color: #f3f4f6;
+}
+html.dark .text-\[\#0D1012\]\/85:not([class*="dark:text-"]) {
+	color: rgba(243, 244, 246, 0.85);
+}
+html.dark .hover\:text-\[\#0D1012\]:not([class*="dark:hover:text-"]):hover {
+	color: #ffffff;
+}
+html.dark .text-\[\#767A7F\]:not([class*="dark:text-"]),
+html.dark .text-gray-500:not([class*="dark:text-"]),
+html.dark .text-\[\#9AA3AB\]:not([class*="dark:text-"]) {
+	color: #9ca3af;
+}
+html.dark .text-green-700:not([class*="dark:text-"]) {
+	color: #4ade80;
+}
+html.dark .fill-\[\#0D1012\] {
+	fill: #f3f4f6;
+}
+
+/* Active/focused borders & rings */
+html.dark .border-\[\#0D1012\]:not([class*="dark:border-"]) {
+	border-color: #94a3b8;
+}
+html.dark .hover\:border-\[\#0D1012\]:not([class*="dark:hover:border-"]):hover {
+	border-color: #94a3b8;
+}
+html.dark .focus\:border-\[\#0D1012\]:not([class*="dark:focus:border-"]):focus {
+	border-color: #007db5;
+}
+html.dark .ring-\[\#0D1012\] {
+	--tw-ring-color: #94a3b8;
+}
+html.dark .ring-offset-1 {
+	--tw-ring-offset-color: #111827;
+}
+
+/* Form controls (low specificity so explicit dark:/bg-transparent/focus: utilities win) */
+:where(html.dark) :where(input, textarea, select) {
+	color-scheme: dark;
+	background-color: #1f2937;
+	color: #f3f4f6;
+	border-color: #334155;
+}
+:where(html.dark) :where(input, textarea)::placeholder {
+	color: #9ca3af;
+}
+:where(html.dark) select option {
+	background-color: #111827;
+	color: #f3f4f6;
+}
+:where(html.dark) :where(input[type="checkbox"], input[type="radio"]) {
+	accent-color: #007db5;
+}
+
+/* Keep hover-white buttons inside explicit dark sections readable */
+html.dark footer .hover\:bg-white:hover,
+html.dark section.bg-\[\#0D1012\] .hover\:bg-white:hover,
+html.dark div.bg-\[\#0D1012\] .hover\:bg-white:hover {
+	background-color: #f3f4f6;
+	color: #0d1012;
+}

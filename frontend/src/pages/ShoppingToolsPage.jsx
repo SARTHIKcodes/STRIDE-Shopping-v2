@@ -1,0 +1,9 @@
+import {useState,useMemo} from 'react';
+import {Link} from 'react-router-dom';
+import {useProductStore} from '../stores/useProductStore';
+import {useStorefrontStore} from '../stores/useStorefrontStore';
+import {COUNTRIES,convertPrice} from '../lib/currency';
+import {localRecord,discoverySuggestions} from '../discovery/catalog';
+import {useDiscoveryStore} from '../discovery/useDiscoveryStore';
+import {CostCalculator,SimilarityMap,primary} from '../discovery/ShoppingTools';
+export default function ShoppingToolsPage(){const [selected,setSelected]=useState('');const products=useProductStore(s=>s.products),country=useStorefrontStore(s=>s.country),recent=useDiscoveryStore(s=>s.recent);const currency=COUNTRIES[country]?.currency||'INR';const items=useMemo(()=>[...new Map([...recent,...products.map(p=>localRecord(p,country,convertPrice)),...discoverySuggestions].map(p=>[p.id,p])).values()],[recent,products,country]);const chosen=items.find(p=>p.id===selected);return <div className="max-w-5xl mx-auto px-4 py-10"><h1 className="font-display text-4xl font-extrabold uppercase">Shopping tools</h1><p className="text-sm text-[#767A7F] mt-2">Evaluate lifetime value, compare alternatives and explore similar products.</p><div className="flex flex-wrap gap-2 mt-4"><Link to="/discover" className={primary}>Discover products</Link><Link to="/compare" className={primary}>Compare products</Link></div><label className="block text-xs font-bold mt-6 mb-4">Choose a reference product (optional)<select value={selected} onChange={e=>setSelected(e.target.value)} className="block w-full border rounded-lg p-3 mt-1 text-sm"><option value="">Custom calculation</option>{items.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label><CostCalculator key={selected+'-'+country} product={chosen} currency={currency}/>{chosen&&<div className="mt-6"><SimilarityMap anchor={chosen} items={items} country={country} onAnchor={p=>setSelected(p.id)}/></div>}</div>;}

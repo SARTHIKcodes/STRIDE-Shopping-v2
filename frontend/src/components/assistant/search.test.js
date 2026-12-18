@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { searchCatalog, variants } from './search.js';
+import { SEED_PRODUCTS as products } from '../../data/catalog.js';
+const run=(q,f={},country='IN')=>searchCatalog(q,products,f,country);
+test('brand, category and budget',()=>{const r=run('Nike sneakers under ₹5,000');assert.equal(r.items.length,2);assert.ok(r.items.every(id=>products.some(p=>p._id===id&&p.brand==='Nike'&&p.price<=5000)));});
+test('follow-up budget preserves category',()=>{const r=run('under ₹3000',run('Nike sneakers').filters);assert.equal(r.items.length,1);assert.equal(r.filters.brand,'Nike');});
+test('no matches and reset',()=>{assert.equal(run('shoes under ₹1').items.length,0);assert.ok(run('start over', {max:1}).items.length);});
+test('currency conversion',()=>{assert.equal(run('shoes under $30',{},'US').filters.max,2500);});
+test('variant stock',()=>{const p=products[0];assert.ok(variants(p).length);assert.ok(variants(p).every(v=>p.stockByVariant[`${v.color}-${v.size}`]>0));});
+test('unsupported query does not fabricate results',()=>assert.equal(run('track my order').items.length,0));

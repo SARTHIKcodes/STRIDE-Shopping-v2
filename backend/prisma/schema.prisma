@@ -1,0 +1,197 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+enum Role {
+  customer
+  admin
+}
+enum OrderStatus {
+  DEMO
+  PENDING
+  PAID_TEST
+  CANCELLED
+}
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  phone        String   @default("")
+  role         Role     @default(customer)
+  points       Int      @default(0)
+  preferences  Json     @default("{}")
+  notifications Json    @default("{}")
+  privacy      Json     @default("{}")
+  createdAt    DateTime @default(now())
+  sessions     Session[]
+  addresses    Address[]
+  orders       Order[]
+  wishlist     Wishlist[]
+  reviews      Review[]
+  questions    Question[]
+}
+model Session {
+  hash      String @id
+  userId    String
+  expiresAt DateTime
+  user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([expiresAt])
+}
+model Address {
+  id        String @id @default(cuid())
+  userId    String
+  data      Json
+  isDefault Boolean @default(false)
+  user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId])
+}
+model Category {
+  slug String @id
+  name String
+  products Product[]
+}
+model Brand {
+  name String @id
+  products Product[]
+}
+model Product {
+  id            String @id @default(cuid())
+  sku           String @unique
+  name          String
+  brandName     String
+  categorySlug  String
+  gender        String
+  pricePaise    Int
+  originalPaise Int
+  description   String
+  metadata      Json
+  featured      Boolean @default(false)
+  active        Boolean @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  category      Category @relation(fields: [categorySlug], references: [slug])
+  brand         Brand @relation(fields: [brandName], references: [name])
+  variants      Variant[]
+  reviews       Review[]
+  questions     Question[]
+  wishlist      Wishlist[]
+  priceHistory  PriceHistory[]
+  @@index([categorySlug, active])
+  @@index([brandName])
+}
+model Variant {
+  id        String @id @default(cuid())
+  productId String
+  color     String
+  size      String
+  stock     Int
+  product   Product @relation(fields: [productId], references: [id])
+  carts     CartItem[]
+  orders    OrderItem[]
+  @@unique([productId, color, size])
+}
+model PriceHistory {
+  id         String @id @default(cuid())
+  productId  String
+  pricePaise Int
+  recordedAt DateTime @default(now())
+  product    Product @relation(fields: [productId], references: [id])
+  @@index([productId, recordedAt])
+}
+model CartItem {
+  ownerKey  String
+  variantId String
+  quantity  Int
+  saved     Boolean @default(false)
+  updatedAt DateTime @updatedAt
+  variant   Variant @relation(fields: [variantId], references: [id])
+  @@id([ownerKey, variantId])
+}
+model Wishlist {
+  userId    String
+  productId String
+  data      Json
+  addedAt   DateTime @default(now())
+  user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product   Product @relation(fields: [productId], references: [id])
+  @@id([userId, productId])
+}
+model Coupon {
+  code        String @id
+  percentage  Int
+  label       String
+  active      Boolean @default(true)
+}
+model Order {
+  id           String @id @default(cuid())
+  userId       String
+  requestKey   String
+  status       OrderStatus @default(PENDING)
+  currency     String @default("inr")
+  subtotal     Int
+  discount     Int
+  shipping     Int
+  total        Int
+  couponCode   String?
+  shippingMethod String
+  shippingAddress Json
+  sessionId    String? @unique
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  user         User @relation(fields: [userId], references: [id])
+  items        OrderItem[]
+  @@unique([userId, requestKey])
+  @@index([userId, createdAt])
+}
+model OrderItem {
+  id        String @id @default(cuid())
+  orderId   String
+  variantId String
+  productId String
+  name      String
+  color     String
+  size      String
+  image     String
+  quantity  Int
+  unitPrice Int
+  order     Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  variant   Variant @relation(fields: [variantId], references: [id])
+  @@index([productId])
+}
+model Review {
+  id        String @id @default(cuid())
+  userId    String
+  productId String
+  rating    Int
+  title     String
+  comment   String
+  verified  Boolean @default(false)
+  createdAt DateTime @default(now())
+  user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product   Product @relation(fields: [productId], references: [id])
+  @@unique([userId, productId])
+}
+model Question {
+  id        String @id @default(cuid())
+  userId    String
+  productId String
+  question  String
+  answer    String @default("")
+  createdAt DateTime @default(now())
+  user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product   Product @relation(fields: [productId], references: [id])
+}
+model SearchCache {
+  key       String @id
+  results   Json
+  fetchedAt DateTime @default(now())
+  expiresAt DateTime
+}
+model SearchQuota {
+  month String @id
+  count Int @default(0)
+}
