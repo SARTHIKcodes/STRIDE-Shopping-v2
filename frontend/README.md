@@ -12,9 +12,7 @@ The project is a full MERN application:
 - **Database:** MongoDB/Mongoose
 - **Additional services:** Redis, Cloudinary, and Stripe
 
-## Screenshot
 
-![STRIDE storefront](./public/screenshot-for-readme.png)
 
 ## Features
 
